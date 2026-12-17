@@ -57,8 +57,8 @@ def main(argv=None):
 
 
 # ---- event figures (named features found in the 2017 run; see results/sae/summary.json) ----
-F_LONG, F_MID, F_NOAA_HIGH = 97, 36, 190
-BLUE, ORANGE, GREY, RED = "#2f6db5", "#e08a1e", "#8a8a8a", "#c8423b"
+F_LONG, F_MID = 97, 36
+BLUE, ORANGE, GREY = "#2f6db5", "#e08a1e", "#8a8a8a"
 
 
 def _style(ax):
@@ -99,35 +99,12 @@ def fig_groundswell(z, Z, out):
     return i
 
 
-def fig_noaa_high(z, Z, out):
-    sid, fc, obs = z["sid"], z["fc"], z["obs"]
-    a = Z[:, :, F_NOAA_HIGH]
-    gap = np.log(np.sqrt((fc ** 2).sum(-1)) + .05) - np.log(np.sqrt((np.nan_to_num(obs) ** 2).sum(-1)) + .05)
-    gap[~np.isfinite(obs).all(-1)] = 0
-    i = int(np.argmax((a * gap).sum(1)))
-    h = np.arange(57) * 3
-    hs_f = np.sqrt((fc[i] ** 2).sum(-1)); hs_o = np.sqrt((obs[i] ** 2).sum(-1))
-    st = {"51101": "Hawaii 51101", "46026": "San Francisco 46026", "46042": "Monterey 46042"}[str(z["names"][sid[i]])]
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(9, 5.6), sharex=True, gridspec_kw=dict(height_ratios=[1, 1], hspace=0.15))
-    a1.plot(h, hs_f, color=GREY, lw=2.5, label="NOAA forecast")
-    a1.plot(h, hs_o, color="black", lw=2.5, label="what the buoy measured")
-    a1.set_ylabel("swell height, 8–25 s (m)", fontsize=12); a1.legend(frameon=False, fontsize=11, loc="best")
-    a1.set_title(f"{st}, forecast issued {str(z['issue'][i])[:10]}", fontsize=13, loc="left")
-    a2.fill_between(h, a[i], color=RED, alpha=0.25, lw=0); a2.plot(h, a[i], color=RED, lw=2.5)
-    a2.set_ylabel(f"feature {F_NOAA_HIGH}:\n\"NOAA too high\"", fontsize=12); a2.set_xlabel("forecast hour", fontsize=12)
-    for ax in (a1, a2): _style(ax)
-    fig.text(0.99, -0.03, "Preliminary: 1 seed, 2017 test set. The model never sees the future buoy data.", ha="right", fontsize=9, color=GREY)
-    fig.savefig(out, dpi=200, bbox_inches="tight"); plt.close(fig)
-    return i
-
-
 def figures(res, figdir):
     z, pv = load(res)
     Z = z["Z"].astype(np.float32)
     os.makedirs(figdir, exist_ok=True)
     i1 = fig_groundswell(z, Z, os.path.join(figdir, "sae_groundswell_feature.png"))
-    i2 = fig_noaa_high(z, Z, os.path.join(figdir, "sae_noaa_too_high_feature.png"))
-    print("events", z["issue"][i1], z["issue"][i2])
+    print("event", z["issue"][i1])
 
 
 if __name__ == "__main__":

@@ -13,9 +13,9 @@ python -m pytest -q tests          # about 15 s on CPU, no data needed
 
 `tests/test_smoke.py` builds every model on synthetic tensors and runs one forward pass, backward pass and optimizer step. It checks the CRPS code against closed forms. It also runs the data pipeline end to end on fake files: align, then `prep_station` and EMOS, then one epoch of SpecDA. It does not test forecast skill.
 
-## 1. Data (needs internet access to NOAA, NDBC and CDIP)
+## 1. Data (needs internet access to NOAA and NDBC)
 
-The raw and processed data are not in the repository (`data/` is gitignored). Step 1 writes them to `data/buoy_2012_2019/` and `data/gefs_1d_2012_2019/merged/`; the CDIP spectra for the four transfer stations go to `data/buoy/*.npz`.
+The raw and processed data are not in the repository (`data/` is gitignored). Step 1 writes them to `data/buoy_2012_2019/` and `data/gefs_1d_2012_2019/merged/`.
 
 ```sh
 # 1a. NOAA GEFS-Wave reforecast spectra at the buoy stations, all 5 members, 2012-2019.
@@ -26,7 +26,7 @@ python -m src.data.gefs_extract --start 2012-01-01 --end 2019-12-31 --members al
 # 1b. Collapse direction and keep one compact file per station
 python -m src.data.gefs_to_1d --gefs data/gefs_ens --out data/gefs_1d
 
-# 1c. Buoy spectra. NDBC by default; --source cdip for the CDIP archives
+# 1c. NDBC buoy spectra
 python -m src.data.buoy_download --years 2012-2019 --out data/buoy
 
 # 1d. Pair forecasts with buoy observations in six swell bands (8-25 s), 57 leads (0-168 h every 3 h)
@@ -127,15 +127,6 @@ python -m src.models.specda_gen --aligned $A3 --train $TR7 --val 2017 --no-shift
 
 These write `results/specda_gen/<tag>.json` and `pred_<tag>.npz`. The `.npz` holds the samples and the learned shift and is gitignored.
 
-August's generative heads (noise, flow matching, CVAE) and the CDIP station transfer are in `src/models/specda_gen_heads.py`, `specda_gen_run.py`, `specda_gen_transfer.py` and `specda_gen_report.py`. They expect `data/aligned/<station>.npz` for the 3 NDBC and 4 CDIP stations and write to `results/specda_gen_heads/`. Only single-issue implementation checks have been run, so there are no results files for them yet. To run them (add `--split test` once validation choices are fixed):
-
-```sh
-python -m src.models.specda_gen_run --split validation
-python -m src.models.specda_gen_transfer --split validation
-python -m src.models.specda_gen_report --split validation --experiment heads
-python -m src.models.specda_gen_report --split validation --experiment transfer
-```
-
 ## 8. Interpretation
 
 ```sh
@@ -149,7 +140,7 @@ python -m src.experiments.swell_probe --prep <dir of per-station <id>.pkl> --ali
 
 # Sparse autoencoder on SpecDA's transformer tokens (2017)
 python -m src.experiments.sae_specda --aligned $A3 --out results/sae      # defaults: --dim 32 --layers 1 --m 256 --k 8
-python -m src.experiments.sae_arrival_lag --fig figures/sae_arrival_lag.png  # -> results/sae/arrival_lag.json
+python -m src.experiments.sae_arrival_lag  # -> results/sae/arrival_lag.json
 python -m src.experiments.sae_figures --res results/sae --figdir figures
 ```
 
@@ -157,58 +148,22 @@ python -m src.experiments.sae_figures --res results/sae --figdir figures
 
 ## 9. Figures
 
-The figure scripts read `results/` and write into `figures/`. Several take positional paths. Most have the `figures/` path written into each `savefig` call (only `make_probe_figures.py`, `sae_figures.py --figdir` and `sae_arrival_lag.py --fig` take an output location), so running one overwrites the committed PNG. To check a script without touching the committed figures, run it in a copy of the repository.
+The figure scripts read `results/` and write into `figures/`. Several take positional paths. Most have the `figures/` path written into each `savefig` call (only `make_probe_figures.py` and `sae_figures.py --figdir` take an output location), so running one overwrites the committed PNG. To check a script without touching the committed figures, run it in a copy of the repository.
 
 | Figure in `figures/` | Script | Inputs |
 |---|---|---|
 | `setup_buoys_years.png` | `src/experiments/make_setup_figure.py` (needs cartopy) | none |
-| `noaa_bias_by_band.png`, `crps_by_lead.png`, `ablation_history.png`, `example_event_*.png`, `rank_histogram.png` | `src/experiments/make_figures.py [ALIGNED_DIR] [F7_PRED]` | `data/aligned/`, `results/baselines/`, `results/f7/` |
-| `v2_crps_2017.png`, `v2_data_scaling.png`, `v2_physics_loss.png`, `v2_upstream_check.png`, `v2_surf_quality.png` | `src/experiments/make_figures_v2.py` | numbers typed into the script from the result files in `results/`; `v2_surf_quality` reads `results/surf_quality_2017.json` |
-| `v3_example_events.png`, `v3_gain_heatmap.png`, `v3_per_buoy.png` | `src/experiments/make_figures_v3.py results/specda8_test/pred_full_s0.npz` | SpecDA test predictions (gitignored) |
+| `noaa_bias_by_band.png` | `src/experiments/make_figures.py [ALIGNED_DIR]` | `data/aligned/` |
+| `v2_crps_2017.png`, `v2_data_scaling.png`, `v2_surf_quality.png` | `src/experiments/make_figures_v2.py` | numbers typed into the script from the result files in `results/`; `v2_surf_quality` reads `results/surf_quality_2017.json` |
+| `v3_example_events.png`, `v3_gain_heatmap.png` | `src/experiments/make_figures_v3.py results/specda8_test/pred_full_s0.npz` | SpecDA test predictions (gitignored) |
 | `v4_generator.png` | `src/experiments/make_gen_figure.py` | `results/specda_gen/pred_gen_shift.npz` (gitignored) |
 | `probe_gefs_pulse.png`, `probe_buoy_early_arrival.png` | `src/experiments/make_probe_figures.py results/swell_probe/probe.npz figures` | `results/swell_probe/probe.npz` |
-| `sae_groundswell_feature.png`, `sae_noaa_too_high_feature.png` | `src/experiments/sae_figures.py` | `results/sae/` |
-| `sae_arrival_lag.png` | `src/experiments/sae_arrival_lag.py --fig figures/sae_arrival_lag.png` | `results/sae/sae_2017.npz` |
+| `sae_groundswell_feature.png` | `src/experiments/sae_figures.py` | `results/sae/` |
 
-The Deep Learning Day deck (`slides/surf_swell_dlday_goodsurf.pdf`) used the figures below; the final corrected deck (`slides/build_slides_final.py`) uses the same set, with `_final` copies of `setup_buoys_years` and `v4_generator`:
-- `setup_buoys_years`
-- `noaa_bias_by_band`
-- `v2_crps_2017`
-- `v2_data_scaling`
-- `v2_surf_quality`
-- `v3_example_events`
-- `v3_gain_heatmap`
-- `v4_generator`
-- `probe_gefs_pulse`
-- `probe_buoy_early_arrival`
-- `sae_groundswell_feature`
+These are the figures used in the final slides (`slides/surf_swell_final.pdf`).
 
 ## What is and isn't in the repository
 
 The repository includes the code, every scored result JSON and log listed above, the SAE weights and activations, the probe output, and the figures.
 
 It does not include the raw or aligned data, the SpecDA and SpecDA-Gen prediction `.npz` files, or the model checkpoints. Rebuilding the `v3_*` and `v4_*` figures needs steps 1, 5b and 7 rerun first.
-
-## Follow-up experiments (prepared, not yet run)
-
-These experiments need the aligned data in `data/aligned/` (step 1), which was not available
-when these were written. Everything is in one script, tested end to end on synthetic data
-(`tests/test_final_experiments.py`):
-
-```
-bash scripts/run_final_experiments.sh        # writes results/final_extra/
-```
-
-- `specda`: SpecDA on the 2017 test, 3 seeds, keeping per-issue predictions.
-- `linear`: the matched-input linear baseline (`python -m src.models.specda --arch linear`, model in
-  `src/models/specda_linear.py`), same inputs, loop, loss and settings as SpecDA but linear, with no
-  cross-lead mixing.
-- `baselines`: raw NOAA, EMOS and the simple baselines on 2017, saved per buoy (raw NOAA's 2017 CRPS
-  is currently typed into a figure script).
-- `bootstrap`: moving-block bootstrap (7-day blocks, 2000 resamples) confidence intervals on the
-  relative CRPS change of SpecDA against EMOS, NOAA and the linear baseline
-  (`src/experiments/bootstrap_ci.py`).
-- `warp`: SpecDA-Gen timing-versus-smoothing control (`--warp linear|none|whole|smooth`, 3 seeds each).
-  If `smooth` matches `linear` and `whole` does not, the learned 1.5 h shift is smoothing.
-
-Run a subset with `PARTS="specda linear bootstrap" bash scripts/run_final_experiments.sh`.

@@ -5,7 +5,7 @@ high-passes log band height and feature activation (minus a 7-day running mean),
 the lag of peak cross-correlation. Positive lag = the first series peaks earlier.
 
   python -m src.experiments.sae_arrival_lag --sae results/sae/sae_2017.npz \
-      --out results/sae/arrival_lag.json --fig figures/sae_arrival_lag.png
+      --out results/sae/arrival_lag.json
 """
 from __future__ import annotations
 import argparse, json
@@ -52,7 +52,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sae", default="results/sae/sae_2017.npz")
     ap.add_argument("--out", default="results/sae/arrival_lag.json")
-    ap.add_argument("--fig", default=None)
     a = ap.parse_args(argv)
     z = np.load(a.sae, allow_pickle=False)
     pairs = [("f97", "f36"), ("obs 21-25", "obs 14-17"), ("noaa 21-25", "noaa 14-17"),
@@ -70,21 +69,6 @@ def main(argv=None):
               open(a.out, "w"), indent=1)
     for n, r in res.items():
         print(n, {k: v for k, v in r.items()})
-    if a.fig:
-        import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-        fig, ax = plt.subplots(figsize=(6.4, 3.8), dpi=150)
-        sty = {"obs 21-25 vs obs 14-17": ("Buoy: 21-25 s vs 14-17 s height", "#222222", "-"),
-               "noaa 21-25 vs noaa 14-17": ("NOAA forecast: 21-25 s vs 14-17 s", "#d62728", "--"),
-               "f97 vs f36": ("SAE: long-period feature 97 vs height feature 36", "#1f77b4", "-")}
-        for k, (lab, c, ls) in sty.items():
-            x = sorted(curves[k]); y = [curves[k][L] for L in x]; x = [L * 3 for L in x]
-            ax.plot(x, y, color=c, ls=ls, lw=2, label=lab)
-            i = int(np.argmax(y)); ax.plot(x[i], y[i], "o", color=c, ms=5)
-        ax.axvline(0, color="#999999", lw=0.8)
-        ax.set_xlabel("Lag (h); positive means the first series peaks earlier"); ax.set_ylabel("Correlation")
-        ax.set_title("Feature 97 peaks about 18 h before feature 36, like real swell arrivals (2017, 3 buoys)", fontsize=10)
-        ax.legend(frameon=False, fontsize=8, loc="upper left"); ax.spines[["top", "right"]].set_visible(False)
-        fig.tight_layout(); fig.savefig(a.fig)
 
 
 if __name__ == "__main__":

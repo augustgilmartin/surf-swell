@@ -61,16 +61,4 @@ for s in ax.spines.values(): s.set_visible(False)
 fig.colorbar(im, ax=ax, label="% CRPS vs EMOS (negative = better)")
 fig.tight_layout(); fig.savefig("figures/v3_gain_heatmap.png", dpi=200)
 
-# 3. per-buoy bars (days 0-7 pooled)
-from src.eval.metrics import crps_ensemble
-raw = crps_ensemble(np.moveaxis(z["fc"], 1, -1), z["obs"], fair=True)
-fig, ax = plt.subplots(figsize=(9, 5)); x = np.arange(3)
-for k, (arr, lab, col) in enumerate([(raw, "NOAA", "#d62728"), (ce, "EMOS", "#7f7f7f"), (c, "SpecDA (ours)", "#1f77b4")]):
-    v = [np.nanmean(arr[z["sid"] == s]) for s in range(3)]
-    ax.bar(x + (k - 1) * 0.27, v, 0.27, color=col, label=lab)
-    for xi, vi in zip(x, v):
-        ax.text(xi + (k - 1) * 0.27, vi + 0.002, f"{vi:.3f}", ha="center", fontsize=10)
-ax.set_xticks(x, [NAMES[str(n)] for n in z["names"]]); ax.set_ylabel("CRPS, all leads (m)")
-ax.set_title("Every buoy improves (2017 test)"); ax.legend(frameon=False)
-fig.tight_layout(); fig.savefig("figures/v3_per_buoy.png", dpi=200)
 print(np.round(H, 1))

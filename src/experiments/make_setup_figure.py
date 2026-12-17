@@ -32,7 +32,7 @@ ax.set_title("Buoys (blue = scored, grey = extra inputs)", fontsize=14)
 # flow row
 fa = fig.add_axes([0.59, 0.52, 0.40, 0.40]); fa.axis("off"); fa.set_xlim(0, 10); fa.set_ylim(0, 4)
 boxes = [(0.0, 2.3, "NOAA physics\nforecast, 7 days"), (0.0, 0.3, "Live buoy: past\n24 h of spectra"),
-         (3.6, 1.3, "SpecDA\nnetwork"), (6.9, 1.3, "Swell spectrum +\nchance of good surf")]
+         (3.6, 1.3, "SpecDA\nnetwork"), (6.9, 1.3, "6 swell bands +\nchance of good surf")]
 for x, y, t in boxes:
     hl = "SpecDA" in t
     fa.add_patch(FancyBboxPatch((x, y), 2.9 if x > 6 else 2.6, 1.4, boxstyle="round,pad=0.05",

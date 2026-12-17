@@ -10,7 +10,7 @@ BANDS = ["8-10", "10-12", "12-14", "14-17", "17-21", "21-25"]
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 4.8), gridspec_kw={"width_ratios": [1, 1.4]})
 a1.bar(range(6), tau_h.mean(0), yerr=tau_h.std(0), color="#1f77b4", capsize=4)
 a1.set_xticks(range(6), BANDS); a1.set_xlabel("Swell period (s)"); a1.set_ylabel("Learned delay (hours)")
-a1.set_title("Learned: NOAA's swell arrives ~1.5 h early,\nby the same amount at every period")
+a1.set_title("Learned shift: about 1.5 h at every period\n(most likely smoothing, see writeup)")
 # sampled events: biggest 2017 Hawaii event, day-2+ leads, 21-25 s and 17-21 s bands
 s = z["samples"].astype(np.float32); obs = z["obs"]; sid = z["sid"]
 cand = np.where(sid == 0)[0]

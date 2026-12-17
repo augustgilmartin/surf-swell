@@ -1,12 +1,12 @@
-"""Download buoy wave spectra (NDBC historical text files, optionally CDIP) and save tidy .npz.
+"""Download NDBC buoy wave spectra (historical text files) and save tidy .npz.
 
-Run this on a machine that can reach ndbc.noaa.gov / thredds.cdip.ucsd.edu. One command:
+Run this on a machine that can reach ndbc.noaa.gov. One command:
 
-  pip install numpy requests xarray netCDF4
+  pip install numpy requests
   python -m src.data.buoy_download --years 2012-2019 --out data/buoy
 
-Default source is NDBC, which also redistributes the CDIP-operated buoys
-(e.g. 51201 = CDIP 106, 46214 = CDIP 029). For each buoy-year it fetches five
+NDBC also redistributes the CDIP-operated buoys (e.g. 51201, 46214).
+For each buoy-year it fetches five
 files: swden (energy density), swdir (alpha1), swdir2 (alpha2), swr1 (r1),
 swr2 (r2), and writes data/buoy/ndbc_<id>.npz with
   time   datetime64[s] (n,)        UTC record time
@@ -17,9 +17,6 @@ swr2 (r2), and writes data/buoy/ndbc_<id>.npz with
   r1, r2 float32 (n, f)            dimensionless
 Missing values (999, 99.0 etc.) become NaN. a1 = r1*cos(alpha1), b1 = r1*sin(alpha1),
 a2 = r2*cos(2*alpha2), b2 = r2*sin(2*alpha2) (angles in radians, nautical) are derived later.
-
-With --source cdip, it instead reads the CDIP THREDDS "historic" file over OPeNDAP
-(energy density and a1,b1,a2,b2 directly, with CDIP QC flags), writing cdip_<stn>.npz.
 
 """
 from __future__ import annotations
@@ -33,10 +30,8 @@ from collections import Counter
 import numpy as np
 
 NDBC_BUOYS = ["51201", "46214", "46219", "46225", "46042", "46026", "46006", "51001", "51101"]
-CDIP_STATIONS = {"51201": "106", "46214": "029", "46219": "067", "46225": "100"}
 NDBC_KINDS = {"swden": "w", "swdir": "d", "swdir2": "i", "swr1": "j", "swr2": "k"}
 NDBC_URL = "https://www.ndbc.noaa.gov/data/historical/{kind}/{buoy}{letter}{year}.txt.gz"
-CDIP_URL = "https://thredds.cdip.ucsd.edu/thredds/dodsC/cdip/archive/{stn}p1/{stn}p1_historic.nc"
 
 
 def fetch(url: str, path: str) -> bytes | None:
@@ -122,35 +117,10 @@ def ndbc_buoy(buoy: str, years: list[int], out: str) -> None:
     print(f"{buoy}: {len(time)} records {time[0]} .. {time[-1]} -> {path}", flush=True)
 
 
-def cdip_station(buoy: str, stn: str, years: list[int], out: str) -> None:
-    import xarray as xr
-
-    url = CDIP_URL.format(stn=stn)
-    ds = xr.open_dataset(url)
-    t0, t1 = f"{min(years)}-01-01", f"{max(years)}-12-31T23:59"
-    sub = ds[["waveEnergyDensity", "waveA1Value", "waveB1Value", "waveA2Value", "waveB2Value",
-              "waveFlagPrimary"]].sel(waveTime=slice(t0, t1)).load()
-    good = sub.waveFlagPrimary.values == 1
-    path = os.path.join(out, f"cdip_{stn}.npz")
-    np.savez_compressed(
-        path,
-        time=sub.waveTime.values[good].astype("datetime64[s]"),
-        freq=ds.waveFrequency.values.astype(np.float32),
-        ef=sub.waveEnergyDensity.values[good].astype(np.float32),
-        a1=sub.waveA1Value.values[good].astype(np.float32),
-        b1=sub.waveB1Value.values[good].astype(np.float32),
-        a2=sub.waveA2Value.values[good].astype(np.float32),
-        b2=sub.waveB2Value.values[good].astype(np.float32),
-        ndbc_id=buoy,
-    )
-    print(f"CDIP {stn} ({buoy}): {good.sum()} good records -> {path}", flush=True)
-
-
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--years", default="2012-2019", help="e.g. 2012-2019")
     p.add_argument("--buoys", default=",".join(NDBC_BUOYS))
-    p.add_argument("--source", choices=["ndbc", "cdip"], default="ndbc")
     p.add_argument("--out", default="data/buoy")
     a = p.parse_args(argv)
     y0, y1 = (int(x) for x in a.years.split("-"))
@@ -158,10 +128,7 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     for b in a.buoys.split(","):
         try:
-            if a.source == "ndbc":
-                ndbc_buoy(b, years, a.out)
-            elif b in CDIP_STATIONS:
-                cdip_station(b, CDIP_STATIONS[b], years, a.out)
+            ndbc_buoy(b, years, a.out)
         except Exception as e:
             print(f"{b}: FAILED {e!r}", file=sys.stderr, flush=True)
 

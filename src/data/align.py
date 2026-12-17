@@ -2,7 +2,7 @@
 
 Inputs
   --gefs   dir of <YYYYMMDD>_<member>.npz from src/data/gefs_extract.py
-  --buoy   .npz from src/data/buoy_download.py (ndbc_<id>.npz or cdip_<stn>.npz)
+  --buoy   .npz from src/data/buoy_download.py (ndbc_<id>.npz)
   --station  GEFS station id matching the buoy (e.g. 51201)
 
 Output  data/aligned/<station>.npz

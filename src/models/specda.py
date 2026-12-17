@@ -127,14 +127,10 @@ def predict(model, t):
     return mu, log_sd
 
 
-def run(d, tr, va, seed, epochs=60, use_inn=True, use_spec=True, wd=1e-2, lr=1e-3, dim=64, layers=2, arch="specda"):
+def run(d, tr, va, seed, epochs=60, use_inn=True, use_spec=True, wd=1e-2, lr=1e-3, dim=64, layers=2):
     torch.manual_seed(seed); np.random.seed(seed)
     n, L, B = d["obs"].shape
-    if arch == "linear":                                                  # matched-input linear baseline
-        from src.models.specda_linear import SpecDALinear as Model
-    else:
-        Model = SpecDA
-    model = Model(d["spec"].shape[-1], L, B, d["inn"].shape[1], int(d["sid"].max()) + 1, d=dim, layers=layers, use_inn=use_inn, use_spec=use_spec)
+    model = SpecDA(d["spec"].shape[-1], L, B, d["inn"].shape[1], int(d["sid"].max()) + 1, d=dim, layers=layers, use_inn=use_inn, use_spec=use_spec)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     tri = np.where(tr)[0]
@@ -170,8 +166,6 @@ def main(argv=None):
     ap.add_argument("--dim", type=int, default=32); ap.add_argument("--layers", type=int, default=1)
     ap.add_argument("--wd", type=float, default=0.1); ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--tag", default="")
-    ap.add_argument("--arch", choices=["specda", "linear"], default="specda",
-                    help="linear = matched-input linear baseline (src/models/specda_linear.py)")
     a = ap.parse_args(argv)
     yrs = lambda s: [int(x) for x in s.split(",")]
     parts = [prep_station(p, i, yrs(a.train)) for i, p in enumerate(a.aligned)]
@@ -184,7 +178,7 @@ def main(argv=None):
     for v in a.variants:
         for s in a.seeds:
             t0 = time.time()
-            c, ce, mu, sd = run(d, tr, va, s, a.epochs, use_inn=v != "no_inn", use_spec=v != "no_spec", wd=a.wd, lr=a.lr, dim=a.dim, layers=a.layers, arch=a.arch)
+            c, ce, mu, sd = run(d, tr, va, s, a.epochs, use_inn=v != "no_inn", use_spec=v != "no_spec", wd=a.wd, lr=a.lr, dim=a.dim, layers=a.layers)
             sid_va = d["sid"][va]
             row = {}
             for st_i, st in enumerate(names + ["pooled"]):

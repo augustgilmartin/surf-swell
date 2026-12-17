@@ -7,11 +7,6 @@ Same encoder as SpecDA (spectrum CNN + buoy innovations + transformer over leads
   * Noise-injection generator (FGN / AIFS-CRPS style): a noise vector z enters through conditional layer
     norm; every z gives one coherent sample of all 6 bands x 57 leads. Trained with almost-fair CRPS.
   python -m src.models.specda_gen --aligned A.npz ... --train ... --val 2017 [--no-shift]
-
-Timing-vs-smoothing controls (--warp): 'none' (no shift, same as --no-shift), 'whole' (the shift is
-rounded to whole 3 h lead steps, so it can move arrivals but cannot blend neighbouring leads) and
-'smooth' (no shift, only a learned symmetric 3-tap smoothing along lead). If 'smooth' matches 'linear'
-and 'whole' does not, the learned 1.5 h shift is smoothing rather than a timing correction.
 """
 from __future__ import annotations
 import argparse, json, os, time
@@ -27,15 +22,10 @@ BUCKETS = [(0, 24), (24, 72), (72, 120), (120, 169)]
 
 
 class SpecDAGen(nn.Module):
-    def __init__(self, n_freq, n_lead, n_band, n_inn, n_station, d=32, d_noise=16, shift=True, warp=None):
+    def __init__(self, n_freq, n_lead, n_band, n_inn, n_station, d=32, d_noise=16, shift=True):
         super().__init__()
         self.enc = SpecDA(n_freq, n_lead, n_band, n_inn, n_station, d=d, layers=1)
-        # warp: 'linear' (default, the reported model), 'none' (= shift=False), 'whole' (shift rounded to
-        # whole 3 h lead steps, straight-through gradient), 'smooth' (no shift; learned symmetric 3-tap
-        # smoothing of the EMOS mean along lead). The last two separate timing from smoothing.
-        self.warp = warp or ('linear' if shift else 'none')
-        assert self.warp in ('linear', 'none', 'whole', 'smooth'), self.warp
-        self.shift, self.d_noise, self.nb = self.warp in ('linear', 'whole'), d_noise, n_band
+        self.shift, self.d_noise, self.nb = shift, d_noise, n_band
         self.tau = nn.Linear(d, n_band); nn.init.zeros_(self.tau.weight); nn.init.zeros_(self.tau.bias)
         self.cln1, self.cln2 = CondLayerNorm(d, d_noise), CondLayerNorm(d, d_noise)
         for c in (self.cln1, self.cln2):
@@ -57,13 +47,6 @@ class SpecDAGen(nn.Module):
         B, L, d = h.shape
         base = t["mu_e"]                                         # (B, L, nb)
         tau = 2 * torch.tanh(self.tau(h.mean(1))) if self.shift else torch.zeros(B, self.nb)
-        if self.warp == 'whole':                                 # whole lead steps, straight-through
-            tau = tau + (torch.round(tau) - tau).detach()
-        if self.warp == 'smooth':                                # symmetric 3-tap, weight a in (0, 1/3)
-            a = torch.sigmoid(self.tau(h.mean(1)) - 3) / 3           # (B, nb), starts near 0 (no smoothing)
-            prev = torch.cat([base[:, :1], base[:, :-1]], 1); nxt = torch.cat([base[:, 1:], base[:, -1:]], 1)
-            base = (1 - 2 * a[:, None]) * base + a[:, None] * (prev + nxt)
-            tau = a                                              # logged in place of the shift
         if self.shift:                                           # warp EMOS mean along lead: value at l comes from l - tau
             pos = (torch.arange(L)[None, :, None] - tau[:, None, :]).clamp(0, L - 1)
             lo = pos.floor().long(); hi = (lo + 1).clamp(max=L - 1); w = pos - lo
@@ -84,9 +67,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--aligned", nargs="+", required=True)
     ap.add_argument("--train", required=True); ap.add_argument("--val", required=True)
-    ap.add_argument("--no-shift", action="store_true", help="same as --warp none"); ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--warp", choices=["linear", "none", "whole", "smooth"], default="linear",
-                    help="linear = reported model; none, whole and smooth are the timing-vs-smoothing controls")
+    ap.add_argument("--no-shift", action="store_true"); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=15); ap.add_argument("--k", type=int, default=8)
     ap.add_argument("--tag", required=True); ap.add_argument("--out", default="results/specda_gen")
     a = ap.parse_args(argv)
@@ -96,7 +77,7 @@ def main(argv=None):
     d = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
     tr, va = year_mask(d["issue"], yrs(a.train)), year_mask(d["issue"], yrs(a.val))
     n, L, B = d["obs"].shape
-    model = SpecDAGen(d["spec"].shape[-1], L, B, d["inn"].shape[1], len(parts), warp="none" if a.no_shift else a.warp)
+    model = SpecDAGen(d["spec"].shape[-1], L, B, d["inn"].shape[1], len(parts), shift=not a.no_shift)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.1)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, a.epochs)
     tri = np.where(tr)[0]; t0 = time.time()

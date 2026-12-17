@@ -20,7 +20,6 @@ from src.eval.metrics import crps_ensemble, crps_gaussian
 from src.models.f7_generator import F7Generator, afcrps, gaussian_crps
 from src.models.specda import SpecDA
 from src.models.specda_gen import SpecDAGen
-from src.models.specda_gen_heads import GenerativeSpecDA
 from src.models.specda_graph import SpecDAGraph, phys_penalty, dispersion_steps
 from src.experiments.sae_specda import TopKSAE
 
@@ -99,15 +98,6 @@ def test_specda_gen_forward_backward(shift):
     assert tau.abs().max() <= 2 + 1e-6
     step(m, afcrps(samples, b["obs"]).mean())
 
-
-@pytest.mark.parametrize("head", ["noise", "flow", "cvae"])
-def test_generative_heads(head):
-    b = batch()
-    m = GenerativeSpecDA(FQ, L, NB, NI, S, head)
-    step(m, m.loss(b))
-    with torch.no_grad():
-        s = m.draw(b, m.encode(b), 5)
-    assert s.shape == (N, 5, L, NB) and torch.isfinite(s).all()
 
 
 @pytest.mark.parametrize("head", ["crps", "gaussian"])

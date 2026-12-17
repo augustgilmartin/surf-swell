@@ -1,4 +1,4 @@
-"""Figures for the updated slides (7 Dec): 2017 test results, data scaling, physics loss, upstream check, surf quality."""
+"""Figures for the updated slides (7 Dec): 2017 test results, data scaling, surf quality."""
 import json
 import numpy as np
 import matplotlib
@@ -36,25 +36,7 @@ ax.set_ylabel("Network vs linear model, % CRPS\n(negative = network better)")
 ax.set_title("The deep-learning edge appears with more data (2016 validation)")
 ax.legend(frameon=False); fig.tight_layout(); fig.savefig("figures/v2_data_scaling.png", dpi=200)
 
-# 3. physics loss
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.5))
-a1.bar(["SpecDA", "+ physics loss"], [0.0450, 0.0168], color=["#1f77b4", "#2ca02c"])
-a1.set_title("Breaks dispersion physics\n(lower = more physical)"); a1.set_ylabel("Inconsistency along dispersion lines")
-a2.plot(LEADS, [0.0590, 0.0663, 0.0746, 0.0925], "o-", lw=3, color="#1f77b4", label="SpecDA")
-a2.plot(LEADS, [0.0594, 0.0670, 0.0751, 0.0928], "s--", lw=2, color="#2ca02c", label="+ physics loss")
-a2.set_ylim(0, 0.11); a2.set_title("Accuracy unchanged (2017 test)"); a2.set_ylabel("CRPS (m)"); a2.legend(frameon=False)
-fig.tight_layout(); fig.savefig("figures/v2_physics_loss.png", dpi=200)
-
-# 4. upstream check
-pairs = ["46006 → SF\n(46026)", "46006 → Monterey\n(46042)", "51001 → 51101\n(Hawaii)", "46042 → 46026\n(neighbours)", "51101 → 46026\n(not on path)"]
-g01 = [0.028, 0.012, -0.007, 0.003, -0.016]; g13 = [0.029, 0.013, -0.007, -0.003, -0.051]
-x = np.arange(len(pairs)); fig, ax = plt.subplots(figsize=(10, 4.8))
-ax.bar(x - 0.2, g01, 0.4, label="0-1 day", color="#1f77b4"); ax.bar(x + 0.2, g13, 0.4, label="1-3 days", color="#aec7e8")
-ax.axhline(0, color="k", lw=1); ax.set_xticks(x, pairs, fontsize=11)
-ax.set_ylabel("Extra error explained (R²)"); ax.set_title("Does an upstream buoy help? Only 46006, a little")
-ax.legend(frameon=False); fig.tight_layout(); fig.savefig("figures/v2_upstream_check.png", dpi=200)
-
-# 5. surf quality
+# 3. surf quality
 try:
     r = json.load(open("results/surf_quality_2017.json"))
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.8))

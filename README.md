@@ -45,19 +45,17 @@ src/
   baselines/     raw NOAA, climatology, persistence, bias correction, EMOS
   eval/          proper scores (CRPS, Brier) for ensemble and Gaussian forecasts
   models/
-    specda.py            main model (--arch linear: matched-input linear baseline, specda_linear.py)
+    specda.py            main model
     specda_gen.py        SpecDA-Gen: time warp + noise injection
     specda_graph.py      buoy graph and dispersion physics loss variant
-    specda_gen_heads.py  noise, flow-matching and CVAE heads (+ _run, _transfer, _report)
     f7_generator.py      earlier ensemble-member generator (F7) and train_f7.py
   experiments/   feasibility tests, linear rival, surf-quality probability, swell probe,
-                 sparse autoencoder, Brier decomposition, bootstrap CIs, and the figure scripts
-scripts/         run_final_experiments.sh: follow-up experiments (needs the aligned data)
+                 sparse autoencoder, Brier decomposition, and the figure scripts
 tests/           smoke tests on synthetic data (no real data needed)
 results/         saved metrics (JSON, logs) for every experiment
 figures/         figures used in the slides
 docs/            REPRODUCE.md: every command behind each result and figure
-slides/          final presentation (PDF, PPTX, builder)
+slides/          final presentation (PDF)
 ```
 
 ## Setup
@@ -85,9 +83,8 @@ pytest tests/
 
 ## Reproducing results
 
-See [docs/REPRODUCE.md](docs/REPRODUCE.md) for the full pipeline and the command behind each result and figure. Its last section covers follow-up experiments that are written and tested but not yet run: a linear baseline with exactly SpecDA's inputs, block-bootstrap confidence intervals over test days, and a control separating the time warp's smoothing from timing correction (`bash scripts/run_final_experiments.sh`).
+See [docs/REPRODUCE.md](docs/REPRODUCE.md) for the full pipeline and the command behind each result and figure.
 
 ## Slides
 
-- Slides (final, corrected): [slides/surf_swell_final.pdf](slides/surf_swell_final.pdf)
-- Slides as presented on Deep Learning Day: [slides/surf_swell_dlday_goodsurf.pdf](slides/surf_swell_dlday_goodsurf.pdf)
+[slides/surf_swell_final.pdf](slides/surf_swell_final.pdf)
