@@ -1,108 +1,74 @@
 # Reproducing the results
 
-Every command runs from the repository root as `python -m ...`, so `src` imports resolve. All runs were on CPU. `NT=<n>` sets torch's thread count (default 4).
+Run every command from the repository root. All runs were on CPU. `NT=<n>` sets torch's thread count (default 4). Settings come from the saved result files and logs; anything not recorded is marked *(inferred)*.
 
-Settings, years and stations below come from the arguments saved inside the result JSONs and the run logs. Anything inferred rather than recorded is marked *(inferred)*.
-
-## 0. Setup and smoke test
+## 1. Data
 
 ```sh
-pip install -r requirements.txt
-python -m pytest -q tests          # about 15 s on CPU, no data needed
-```
-
-`tests/test_smoke.py` builds every model on synthetic tensors and runs one forward pass, backward pass and optimizer step. It checks the CRPS code against closed forms. It also runs the data pipeline end to end on fake files: align, then `prep_station` and EMOS, then one epoch of SpecDA. It does not test forecast skill.
-
-## 1. Data (needs internet access to NOAA and NDBC)
-
-The raw and processed data are not in the repository (`data/` is gitignored). Step 1 writes them to `data/buoy_2012_2019/` and `data/gefs_1d_2012_2019/merged/`.
-
-```sh
-# 1a. NOAA GEFS-Wave reforecast spectra at the buoy stations, all 5 members, 2012-2019.
-#     Uses HTTP range requests against the public S3 bucket and reads only the swell
-#     frequencies and the first 168 h. Resumable.
+# NOAA GEFS-Wave reforecast spectra at the buoys, 5 members, 2012-2019 (reads only what is needed from S3)
 python -m src.data.gefs_extract --start 2012-01-01 --end 2019-12-31 --members all --out data/gefs_ens --workers 16
-
-# 1b. Collapse direction and keep one compact file per station
 python -m src.data.gefs_to_1d --gefs data/gefs_ens --out data/gefs_1d
-
-# 1c. NDBC buoy spectra
+# NDBC buoy spectra
 python -m src.data.buoy_download --years 2012-2019 --out data/buoy
-
-# 1d. Pair forecasts with buoy observations in six swell bands (8-25 s), 57 leads (0-168 h every 3 h)
+# Pair forecasts with buoy observations: 6 swell bands (8-25 s), 57 leads (0-168 h)
 for s in 51101 46026 46042 51001 46006; do
   python -m src.data.align --gefs-1d data/gefs_1d/$s.npz --buoy data/buoy/ndbc_$s.npz --station $s --out data/aligned
 done
 ```
 
-*(inferred)* The exact `gefs_1d` file names and the `--members all` flag for the 8-year pull are not recorded. The F5 kill test used `--members c00` for 2012-2013. The aligned file format is documented at the top of `src/data/align.py`.
-
-Main buoys: 51101 (Hawaii), 46026 (San Francisco) and 46042 (Monterey). 51001 and 46006 are gappy and are used only as extra graph nodes in step 6.
-
-Below, `A3="data/aligned/51101.npz data/aligned/46026.npz data/aligned/46042.npz"`.
-Year splits: `TR6=2012,2013,2014,2015,2018,2019` (validation 2016) and `TR7=2012,2013,2014,2015,2016,2018,2019` (test 2017).
-
-## 2. Kill tests and baselines (train 2015, validate 2016)
+51001 and 46006 are gappy and used only as extra nodes in step 6. Below:
 
 ```sh
-python -m src.experiments.f5_revision_killtest --gefs data/gefs              # -> results/f5_killtest.md
-for s in 51101 46026 46042; do
-  python -m src.baselines.run --aligned data/aligned/$s.npz --train 2015 --val 2016   # -> results/baselines/<s>_val.json
-done
-python -m src.experiments.x1_killtests data/aligned/51101.npz data/aligned/46026.npz data/aligned/46042.npz data/aligned/51001.npz \
-  # -> results/x1_killtests.json (stdout saved as results/specda/x1_killtests.log)
+A3="data/aligned/51101.npz data/aligned/46026.npz data/aligned/46042.npz"
+TR6=2012,2013,2014,2015,2018,2019        # validation on 2016
+TR7=2012,2013,2014,2015,2016,2018,2019   # test on 2017
 ```
 
-The baselines are raw NOAA, climatology, persistence, bias correction and EMOS.
+`specda.py`'s defaults are the reported settings (25 epochs, width 32, 1 layer, lr 1e-3, weight decay 0.1).
 
-## 3. F7 generator (first deep model; train 2015, validate 2016, 1 seed, 40 epochs)
+## 2. Feasibility tests and baselines (train 2015, validate 2016)
 
 ```sh
-python -m src.models.train_f7 --aligned $A3 --train 2015 --val 2016 --epochs 40 --seed 0                 # results/f7/crps_bw0.5_s0.json
-python -m src.models.train_f7 --aligned $A3 --train 2015 --val 2016 --epochs 40 --seed 0 --head gaussian # gaussian_bw0.5_s0.json
-python -m src.models.train_f7 --aligned $A3 --train 2015 --val 2016 --epochs 40 --seed 0 --no-history    # crps_nohist_bw0.5_s0.json
+python -m src.experiments.f5_revision_killtest --gefs data/gefs   # control member only (--members c00), 2012-2013
+for s in 51101 46026 46042; do python -m src.baselines.run --aligned data/aligned/$s.npz --train 2015 --val 2016; done
+python -m src.experiments.x1_killtests $A3 data/aligned/51001.npz   # -> results/x1_killtests.json
 ```
 
-## 4. SpecDA, one training year (round 2; validate 2016, 3 seeds)
+## 3. F7, the first deep model (1 seed, 40 epochs)
 
 ```sh
-python -m src.models.specda --aligned $A3 --train 2015 --val 2016 --seeds 0 1 2 --variants full \
-  --epochs 25 --dim 32 --layers 1 --lr 1e-3 --wd 0.1 --tag _main               # results/specda/val_2016_main.json
-python -m src.models.specda --aligned $A3 --train 2015 --val 2016 --seeds 0 --variants no_inn no_spec \
-  --epochs 25 --dim 32 --layers 1 --lr 1e-3 --wd 0.1 --tag _abl                # val_2016_abl.json
-python -m src.experiments.x2_linear_rival 2015 2016 $A3                         # results/specda/linear_rival_*.json
+python -m src.models.train_f7 --aligned $A3 --train 2015 --val 2016 --epochs 40   # add --head gaussian or --no-history for the ablations
 ```
 
-About 40-60 s per seed (`results/specda/runs_main.log`). *(inferred)* The reverse run (`_rev`, `val_2015_rev.json`) swaps the years: `--train 2016 --val 2015`.
-
-## 5. SpecDA, 8 years of data (main result)
+## 4. SpecDA with one training year (validate 2016)
 
 ```sh
-# 5a. Validation on 2016 (pick settings; nothing retuned from round 2)
-python -m src.models.specda --aligned $A3 --train $TR6 --val 2016 --seeds 1 --variants full \
-  --epochs 25 --dim 32 --layers 1 --lr 1e-3 --wd 0.1 --tag _s1 --out results/specda8   # also _s2 with --seeds 2
-python -m src.models.specda --aligned $A3 --train $TR6 --val 2016 --seeds 0 --variants no_inn \
-  --epochs 25 --dim 32 --layers 1 --lr 1e-3 --wd 0.1 --tag _noinn --out results/specda8
-python -m src.models.specda --aligned $A3 --train $TR6 --val 2016 --seeds 0 --variants no_spec \
-  --epochs 25 --dim 32 --layers 1 --lr 1e-3 --wd 0.1 --tag _nospec --out results/specda8
+python -m src.models.specda --aligned $A3 --train 2015 --val 2016 --seeds 0 1 2 --variants full --tag _main
+python -m src.models.specda --aligned $A3 --train 2015 --val 2016 --seeds 0 --variants no_inn no_spec --tag _abl
+python -m src.experiments.x2_linear_rival 2015 2016 $A3
+```
+
+*(inferred)* The reverse run (`val_2015_rev.json`) swaps the years.
+
+## 5. SpecDA with six training years (main result)
+
+```sh
+# Validation on 2016 (seeds 1 and 2 saved; seed 0 is missing)
+python -m src.models.specda --aligned $A3 --train $TR6 --val 2016 --seeds 1 --variants full --tag _s1 --out results/specda8
+python -m src.models.specda --aligned $A3 --train $TR6 --val 2016 --seeds 0 --variants no_inn --tag _noinn --out results/specda8
+python -m src.models.specda --aligned $A3 --train $TR6 --val 2016 --seeds 0 --variants no_spec --tag _nospec --out results/specda8
 OUT=results/specda8 python -m src.experiments.x2_linear_rival $TR6 2016 $A3
 
-# 5b. The 2017 test, run once, 3 seeds
+# The 2017 test, run once (about 8 minutes per seed)
 for s in 0 1 2; do
-  python -m src.models.specda --aligned $A3 --train $TR7 --val 2017 --seeds $s --variants full \
-    --epochs 25 --dim 32 --layers 1 --lr 1e-3 --wd 0.1 --tag _s$s --out results/specda8_test
+  python -m src.models.specda --aligned $A3 --train $TR7 --val 2017 --seeds $s --variants full --tag _s$s --out results/specda8_test
 done
 OUT=results/specda8_test python -m src.experiments.x2_linear_rival $TR7 2017 $A3
 ```
 
-About 8 minutes per seed on CPU (`results/specda8_test/runs.log`). Each test run also writes `pred_full_s<seed>.npz` (predictions) and `model_full_s<seed>.pt` (weights). These are gitignored, and the figure scripts in step 9 need them.
+Test runs also save predictions (`pred_full_s<seed>.npz`, not committed), which steps 8 and 9 use.
 
-Notes:
-- The seed 0 validation run for 5a is not in the repository. Only `val_2016_s1.json` and `val_2016_s2.json` exist.
-- `x2_linear_rival` writes to `$OUT` (default `results/specda/`). The original runs wrote to `results/specda/` and the files were moved into `results/specda8/` and `results/specda8_test/` by hand; the `OUT=` prefix above does the same thing directly.
-- `specda.py`'s defaults are now the settings above (25 epochs, width 32, 1 layer, lr 1e-3, weight decay 0.1), so the explicit flags are optional. The settings are not stored inside the result JSONs; they were recorded in the original run notes.
-
-## 6. Buoy graph network and dispersion physics loss (5 buoys as nodes, scored on 3)
+## 6. Buoy graph and physics loss (5 buoys as nodes, scored on 3)
 
 ```sh
 A5="$A3 data/aligned/51001.npz data/aligned/46006.npz"
@@ -112,56 +78,41 @@ for split in "--val 2016 --train $TR6 --seeds 0" "--val 2017 --train $TR7 --seed
   python -m src.models.specda_graph --aligned $A5 $split --phys 0.1 --tag phys
   python -m src.models.specda_graph --aligned $A5 $split --graph --phys 0.1 --tag graph_phys
 done
-python -m src.experiments.x3_upstream_check data/aligned/46026.npz data/aligned/46006.npz $TR7 2017   # one line per pair; results/specda_graph/upstream_check.log
+python -m src.experiments.x3_upstream_check data/aligned/46026.npz data/aligned/46006.npz $TR7 2017
 ```
 
-The defaults recorded in the JSONs are 25 epochs, batch 16, d=32, 1 layer, lr 1e-3, wd 0.1 and `--phys-dist 4000`. Each run takes about 5 minutes per seed.
-
-## 7. SpecDA-Gen: learned time warp + noise injection (2017 test, 1 seed, 15 epochs)
+## 7. SpecDA-Gen (2017 test, 1 seed, 15 epochs)
 
 ```sh
 python -m src.models.specda_gen --aligned $A3 --train $TR7 --val 2017 --tag gen_shift
 python -m src.models.specda_gen --aligned $A3 --train $TR7 --val 2017 --no-shift --tag gen_noshift
 ```
 
-These write `results/specda_gen/<tag>.json` and `pred_<tag>.npz`. The `.npz` holds the samples and the learned shift and is gitignored.
-
-## 8. Interpretation
+## 8. Surf probability and interpretation
 
 ```sh
-# Chance of good groundswell (12-25 s height >= 1 m) from SpecDA seed 0 test predictions
-python -m src.experiments.x4_surf_quality results/specda8_test/pred_full_s0.npz 1.0   # -> results/surf_quality_2017.json
-
-# Synthetic-swell probe: train one SpecDA seed and keep the frozen EMOS parameters, then edit inputs
-python -m src.experiments.swell_probe_train --aligned $A3 --out results/swell_probe   # -> specda_s0.pt, emos_s0.pkl, data/prep/<id>.pkl
-python -m src.experiments.swell_probe --ckpt results/swell_probe/specda_s0.pt --out results/swell_probe   # -> results/swell_probe/probe.npz
-
-# Sparse autoencoder on SpecDA's transformer tokens (2017)
-python -m src.experiments.sae_specda --aligned $A3 --out results/sae      # defaults: --dim 32 --layers 1 --m 256 --k 8
-python -m src.experiments.sae_arrival_lag  # -> results/sae/arrival_lag.json
-python -m src.experiments.sae_figures --res results/sae --figdir figures
+python -m src.experiments.x4_surf_quality results/specda8_test/pred_full_s0.npz 1.0   # chance of 12-25 s swell >= 1 m
+python -m src.experiments.brier_decomposition
+python -m src.experiments.swell_probe_train --aligned $A3 --out results/swell_probe
+python -m src.experiments.swell_probe --ckpt results/swell_probe/specda_s0.pt --out results/swell_probe
+python -m src.experiments.sae_specda --aligned $A3 --out results/sae
+python -m src.experiments.sae_arrival_lag
 ```
 
-*(inferred)* The SAE flags. The saved `results/sae/sae.pt` has a 32-d input and 256 features, and `summary.json` records m=256 and k=8, so the run used `--dim 32 --layers 1 --m 256 --k 8`; the script defaults now match. The SpecDA trained inside `sae_specda.py` (30 epochs, weight decay 1e-2, hard-coded) and the one in `swell_probe_train.py` (60 epochs by default) are separate instances, not the reported test models; their exact epochs for the saved runs are not recorded.
+The probe and autoencoder each train their own SpecDA (60 and 30 epochs); *(inferred)* the exact epochs of the saved runs are not recorded.
 
 ## 9. Figures
 
-The figure scripts read `results/` and write into `figures/`. Several take positional paths. Most have the `figures/` path written into each `savefig` call (only `make_probe_figures.py` and `sae_figures.py --figdir` take an output location), so running one overwrites the committed PNG. To check a script without touching the committed figures, run it in a copy of the repository.
+Each script writes into `figures/`, overwriting the committed PNG.
 
-| Figure in `figures/` | Script | Inputs |
-|---|---|---|
-| `setup_buoys_years.png` | `src/experiments/make_setup_figure.py` (needs cartopy) | none |
-| `noaa_bias_by_band.png` | `src/experiments/make_figures.py [ALIGNED_DIR]` | `data/aligned/` |
-| `v2_crps_2017.png`, `v2_data_scaling.png`, `v2_surf_quality.png` | `src/experiments/make_figures_v2.py` | numbers typed into the script from the result files in `results/`; `v2_surf_quality` reads `results/surf_quality_2017.json` |
-| `v3_example_events.png`, `v3_gain_heatmap.png` | `src/experiments/make_figures_v3.py results/specda8_test/pred_full_s0.npz` | SpecDA test predictions (gitignored) |
-| `v4_generator.png` | `src/experiments/make_gen_figure.py` | `results/specda_gen/pred_gen_shift.npz` (gitignored) |
-| `probe_gefs_pulse.png`, `probe_buoy_early_arrival.png` | `src/experiments/make_probe_figures.py results/swell_probe/probe.npz figures` | `results/swell_probe/probe.npz` |
-| `sae_groundswell_feature.png` | `src/experiments/sae_figures.py` | `results/sae/` |
+| Figure | Script |
+|---|---|
+| `setup_buoys_years` | `make_setup_figure.py` (needs cartopy) |
+| `noaa_bias_by_band` | `make_figures.py` (needs `data/aligned/`) |
+| `v2_crps_2017`, `v2_data_scaling`, `v2_surf_quality` | `make_figures_v2.py` (raw NOAA's 2017 scores are typed in) |
+| `v3_example_events`, `v3_gain_heatmap` | `make_figures_v3.py results/specda8_test/pred_full_s0.npz` |
+| `v4_generator` | `make_gen_figure.py` (needs step 7's predictions) |
+| `probe_gefs_pulse`, `probe_buoy_early_arrival` | `make_probe_figures.py results/swell_probe/probe.npz figures` |
+| `sae_groundswell_feature` | `sae_figures.py` |
 
-These are the figures used in the final slides (`slides/surf_swell_final.pdf`).
-
-## What is and isn't in the repository
-
-The repository includes the code, every scored result JSON and log listed above, the SAE weights and activations, the probe output, and the figures.
-
-It does not include the raw or aligned data, the SpecDA and SpecDA-Gen prediction `.npz` files, or the model checkpoints. Rebuilding the `v3_*` and `v4_*` figures needs steps 1, 5b and 7 rerun first.
+All scripts are in `src/experiments/` and run as `python -m src.experiments.<name>`.

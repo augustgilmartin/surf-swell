@@ -2,89 +2,40 @@
 
 Sayid Achilov and August Gilmartin. Final project for CSCI 2470 (Deep Learning), Brown University, Fall 2026.
 
-## Summary
+SpecDA corrects NOAA's GEFS-Wave ensemble swell forecasts using the last 24 hours of buoy data. A small CNN reads the forecast spectrum at each lead, a transformer links the 57 leads (0 to 168 h), and the network corrects a per-buoy EMOS forecast of six swell-band heights (8 to 25 s). It is trained with the Gaussian CRPS on 2012-2016 and 2018-2019 and tested once on 2017 at three NDBC buoys (51101 NW Hawaii, 46026 San Francisco, 46042 Monterey).
 
-SpecDA corrects NOAA's GEFS-Wave ensemble swell forecasts using the last 24 hours of buoy spectra. A small CNN reads the forecast spectrum at each lead, a transformer links the 57 forecast leads (0 to 168 h, every 3 h), and the network outputs corrections to a per-station EMOS Gaussian forecast for six swell-band heights (8 to 25 s). It is trained with the closed-form Gaussian CRPS. We train on 2012-2016 and 2018-2019 and test once on the held-out year 2017 at three NDBC buoys (51101 NW Hawaii, 46026 San Francisco, 46042 Monterey), with 3 seeds.
+## Results (2017 test, 3 seeds)
 
-## Results (2017 test)
-
-CRPS of band wave height, pooled over the three buoys and six bands. Lower is better. Percentages are SpecDA's change in CRPS relative to each baseline, by forecast lead. Numbers come from the saved result files in `results/`.
-
-| Compared with | 0-23 h | 24-71 h | 72-119 h | 120-168 h | Seeds |
-|---|---|---|---|---|---|
-| Raw NOAA GEFS-Wave | -50.5% | -44.2% | -38.3% | -28.8% | 3 |
-| EMOS (standard statistical correction) | -26.3% | -19.1% | -15.8% | -11.5% | 3 |
-| Linear rival (linear model on a subset of SpecDA's inputs) | -4.9% | -6.9% | -6.1% | -3.6% | 3 |
-
-| CRPS (m) | 0-23 h | 24-71 h | 72-119 h | 120-168 h |
-|---|---|---|---|---|
-| SpecDA | 0.0590 | 0.0664 | 0.0747 | 0.0933 |
-| Linear rival | 0.0620 | 0.0714 | 0.0795 | 0.0968 |
-| EMOS | 0.0800 | 0.0821 | 0.0887 | 0.1054 |
-
-Chance of good groundswell (combined 12-25 s height of at least 1 m at the buoy), Brier score change for SpecDA, 1 seed:
+Change in CRPS of band wave height for SpecDA (lower is better), pooled over buoys and bands:
 
 | Compared with | 0-23 h | 24-71 h | 72-119 h | 120-168 h |
 |---|---|---|---|---|
-| NOAA (fraction of 5 ensemble members) | -51.6% | -47.5% | -43.3% | -32.0% |
-| EMOS | -17.4% | -11.8% | -9.0% | -5.1% |
+| Raw NOAA GEFS-Wave | -50.5% | -44.2% | -38.3% | -28.8% |
+| EMOS (standard statistical correction) | -26.3% | -19.1% | -15.8% | -11.5% |
+| Linear model on a subset of SpecDA's inputs | -4.9% | -6.9% | -6.1% | -3.6% |
 
-NOAA's ensemble over-forecasts the event: when 4 of its 5 members forecast it, it happens 40.6% of the time. A Brier decomposition (`src/experiments/brier_decomposition.py`) shows NOAA's problem is calibration, while SpecDA's gain over EMOS comes from resolution.
+The report covers the full results, ablations, negative results (buoy graph, physics loss) and interpretability (swell probe, sparse autoencoder). Every number comes from a file in `results/`.
 
-Other findings:
-
-- **SpecDA-Gen** adds a learned time warp and noise injection to the same encoder. On 2017 (1 seed) it is about 1% better than SpecDA, and the time warp is worth 1.1 to 1.4% of that.
-- **Negative results:** attention between buoys changed CRPS by -0.34% to +0.08% on 2017, and a dispersion physics loss made forecasts 2.7 times more physically consistent at a cost of 0.3 to 1.0% CRPS.
-- **Interpretability:** a synthetic-swell probe shows SpecDA keeps NOAA's arrival timing and trusts a swell seen at the buoy for about a day. A sparse autoencoder on the transformer activations finds features that track long-period and mid-period swell, firing about 18 h apart as real swells do; NOAA's input already has that ordering, so this is not evidence of learned propagation.
-
-## Repository layout
+## Layout
 
 ```
-src/
-  data/          GEFS-Wave extraction, buoy download, forecast/buoy alignment
-  baselines/     raw NOAA, climatology, persistence, bias correction, EMOS
-  eval/          proper scores (CRPS, Brier) for ensemble and Gaussian forecasts
-  models/
-    specda.py            main model
-    specda_gen.py        SpecDA-Gen: time warp + noise injection
-    specda_graph.py      buoy graph and dispersion physics loss variant
-    f7_generator.py      earlier ensemble-member generator (F7) and train_f7.py
-  experiments/   feasibility tests, linear rival, surf-quality probability, swell probe,
-                 sparse autoencoder, Brier decomposition, and the figure scripts
-tests/           smoke tests on synthetic data (no real data needed)
-results/         saved metrics (JSON, logs) for every experiment
-figures/         figures used in the slides
-docs/            REPRODUCE.md: every command behind each result and figure
-slides/          final presentation (PDF)
+src/data/         GEFS-Wave extraction, buoy download, forecast/buoy alignment
+src/baselines/    raw NOAA, climatology, persistence, bias correction, EMOS
+src/eval/         CRPS and Brier scores
+src/models/       specda.py (main model), specda_gen.py (time warp + noise injection),
+                  specda_graph.py (buoy graph, physics loss), f7_generator.py (first model)
+src/experiments/  feasibility tests, linear rival, surf probability, probe, autoencoder, figures
+tests/            smoke tests on synthetic data
+results/          saved metrics and logs for every experiment
+figures/          figures used in the slides
+slides/           final presentation (PDF)
 ```
 
-## Setup
+## Running
 
 ```sh
-pip install -r requirements.txt
+pip install -r requirements.txt   # Python 3.13, CPU
+pytest tests/                     # builds and trains each model on synthetic data, no download needed
 ```
 
-Tested with Python 3.13 on CPU.
-
-## Data
-
-- Forecasts: NOAA GEFS-Wave reforecast (5 members), from the NOAA GEFS bucket on AWS Open Data.
-- Observations: NDBC buoy wave spectra for 51101, 46026 and 46042, 2012-2019.
-
-Raw and aligned data are not committed (`data/` is in `.gitignore`). [docs/REPRODUCE.md](docs/REPRODUCE.md) lists every step from download to results and figures.
-
-## Quick check
-
-The smoke tests build each model on synthetic tensors and run a training step, so they work without the data:
-
-```sh
-pytest tests/
-```
-
-## Reproducing results
-
-See [docs/REPRODUCE.md](docs/REPRODUCE.md) for the full pipeline and the command behind each result and figure.
-
-## Slides
-
-[slides/surf_swell_final.pdf](slides/surf_swell_final.pdf)
+The data (NOAA GEFS-Wave reforecast on AWS Open Data, NDBC buoy spectra) is not committed. [docs/REPRODUCE.md](docs/REPRODUCE.md) gives the command behind every result and figure.
