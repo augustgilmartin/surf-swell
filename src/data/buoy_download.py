@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import io
 import os
 import sys
 from collections import Counter

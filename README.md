@@ -57,7 +57,6 @@ tests/           smoke tests on synthetic data (no real data needed)
 results/         saved metrics (JSON, logs) for every experiment
 figures/         figures used in the slides
 docs/results/    per-experiment write-ups and SUMMARY.md
-docs/decisions/  research-direction decision record
 slides/          final presentation (PDF, PPTX, builder)
 ```
 

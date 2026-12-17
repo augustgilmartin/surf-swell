@@ -15,7 +15,6 @@ import os
 import numpy as np
 
 from src.data.align import load_gefs
-from src.data.gefs_extract import DEFAULT_STATIONS
 
 
 def main(argv=None):

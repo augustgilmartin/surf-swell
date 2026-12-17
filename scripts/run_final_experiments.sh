@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The follow-up experiments the reviewers asked for, end to end on the 2017 test split.
+# Follow-up experiments, end to end on the 2017 test split.
 # Needs data/aligned/{51101,46026,46042}.npz (see docs/REPRODUCE.md, step 1). Writes results/final_extra/.
 #
 #   bash scripts/run_final_experiments.sh            # everything

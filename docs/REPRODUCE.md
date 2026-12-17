@@ -162,9 +162,8 @@ The figure scripts read `results/` and write into `figures/`. Several take posit
 | `probe_gefs_pulse.png`, `probe_buoy_early_arrival.png` | `src/experiments/make_probe_figures.py results/swell_probe/probe.npz figures` | `results/swell_probe/probe.npz` |
 | `sae_groundswell_feature.png`, `sae_noaa_too_high_feature.png` | `src/experiments/sae_figures.py` | `results/sae/` |
 | `sae_arrival_lag.png` | `src/experiments/sae_arrival_lag.py --fig figures/sae_arrival_lag.png` | `results/sae/sae_2017.npz` |
-| `wind_good_surf_prelim.png` | no script in the repository | NDBC 2017 wind (see `docs/results/SUMMARY.md`) |
 
-The final Deep Learning Day deck (`slides/build_slides_goodsurf.py`) uses:
+The Deep Learning Day deck (`slides/surf_swell_dlday_goodsurf.pdf`) used the figures below; the final corrected deck (`slides/build_slides_final.py`) uses the same set, with `_final` copies of `setup_buoys_years` and `v4_generator`:
 - `setup_buoys_years`
 - `noaa_bias_by_band`
 - `v2_crps_2017`
@@ -185,7 +184,7 @@ It does not include the raw or aligned data, the SpecDA and SpecDA-Gen predictio
 
 ## Follow-up experiments (prepared, not yet run)
 
-The reviewers' main requests need the aligned data in `data/aligned/` (step 1), which was not available
+These experiments need the aligned data in `data/aligned/` (step 1), which was not available
 when these were written. Everything is in one script, tested end to end on synthetic data
 (`tests/test_final_experiments.py`):
 

@@ -1,4 +1,4 @@
-"""F7: calibrated generator of corrected swell spectra (docs/decisions/0001-research-direction.md).
+"""F7: calibrated generator of corrected swell spectra.
 
 Input per forecast issue (from src/data/align.py):
   fc_ef  (members, leads, freq)  GEFS-Wave 1D spectra of the 5 members
@@ -17,7 +17,7 @@ Model
 
 Loss: almost-fair CRPS (alpha = 0.95, Lang et al. 2024) on band Hs, plus the same on per-bin
 sqrt-energy (weight `bin_weight`). Heads for ablations: `head="crps"` (above), `"gaussian"`
-(predicts mean and log-sd of band Hs, Gaussian CRPS; no coherent samples), `"cvae"` is a TODO.
+(predicts mean and log-sd of band Hs, Gaussian CRPS; no coherent samples).
 `time_mixer=False` replaces the Transformer with a per-lead MLP (no time-shift capacity).
 """
 from __future__ import annotations
@@ -26,7 +26,6 @@ import math
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 
 class CondLayerNorm(nn.Module):

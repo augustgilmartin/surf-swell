@@ -9,7 +9,7 @@ Probe B (buoy history): leave GEFS alone, and make the buoy history show swell a
 
   python -m src.experiments.swell_probe --prep /tmp/prep --ckpt model_full_s0.pt --out results/swell_probe
 """
-import argparse, json, os, pickle
+import argparse, os, pickle
 import numpy as np, torch
 import src.models.specda as S
 from src.data.align import band_hs_1d, BANDS_S
@@ -80,7 +80,6 @@ def main():
     a = ap.parse_args()
     model = S.SpecDA(25, 57, 6, 9, 3, d=32, layers=1)
     model.load_state_dict(torch.load(a.ckpt, map_location="cpu")); model.eval()
-    res = {"A": {}, "B": {}}
     accA, accB = {}, {}
     for st in STATIONS:
         d = pickle.load(open(f"{a.prep}/{st}.pkl", "rb"))

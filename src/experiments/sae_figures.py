@@ -77,7 +77,7 @@ def pick_dispersion_event(Z, sid, st):
 
 
 def fig_groundswell(z, Z, out):
-    sid, fc, obs = z["sid"], z["fc"], z["obs"]
+    sid, fc = z["sid"], z["fc"]
     st = list(z["names"]).index("51101")
     i = pick_dispersion_event(Z, sid, st)
     if i is None:

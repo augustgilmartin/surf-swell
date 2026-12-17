@@ -21,12 +21,12 @@ from __future__ import annotations
 
 import argparse, json, os, time
 import numpy as np
-import torch, torch.nn as nn, torch.nn.functional as F
+import torch, torch.nn as nn
 
 torch.set_num_threads(int(os.environ.get("NT", "4")))
 from src.baselines.run import year_mask
 from src.models.f7_generator import gaussian_crps
-from src.models.specda import prep_station, fit_emos_params, EPS_HS
+from src.models.specda import prep_station, EPS_HS
 
 BUCKETS = [(0, 24), (24, 72), (72, 120), (120, 169)]
 G = 9.81
