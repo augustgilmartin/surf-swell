@@ -1,0 +1,1154 @@
+[
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "0-23h",
+  "band": "8-10s",
+  "score": 0.11018528083179678
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "0-23h",
+  "band": "10-12s",
+  "score": 0.1286264275067619
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "0-23h",
+  "band": "12-14s",
+  "score": 0.12454421733532632
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "0-23h",
+  "band": "14-17s",
+  "score": 0.18654159275482277
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "0-23h",
+  "band": "17-21s",
+  "score": 0.2097972900325965
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "0-23h",
+  "band": "21-25s",
+  "score": 0.08292735475186158
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "24-71h",
+  "band": "8-10s",
+  "score": 0.11309204981422849
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "24-71h",
+  "band": "10-12s",
+  "score": 0.12755671412817068
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "24-71h",
+  "band": "12-14s",
+  "score": 0.12344777710070567
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "24-71h",
+  "band": "14-17s",
+  "score": 0.18473038469321496
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "24-71h",
+  "band": "17-21s",
+  "score": 0.2076910808535426
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "24-71h",
+  "band": "21-25s",
+  "score": 0.08297560684676032
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "72-119h",
+  "band": "8-10s",
+  "score": 0.11578562763705849
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "72-119h",
+  "band": "10-12s",
+  "score": 0.1298580094876566
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "72-119h",
+  "band": "12-14s",
+  "score": 0.12539413816867662
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "72-119h",
+  "band": "14-17s",
+  "score": 0.1857666010550622
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "72-119h",
+  "band": "17-21s",
+  "score": 0.21044958141153416
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "72-119h",
+  "band": "21-25s",
+  "score": 0.08424487165254374
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "120-168h",
+  "band": "8-10s",
+  "score": 0.12061502730996668
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "120-168h",
+  "band": "10-12s",
+  "score": 0.14169074220091357
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "120-168h",
+  "band": "12-14s",
+  "score": 0.13387443929710308
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "120-168h",
+  "band": "14-17s",
+  "score": 0.19886180553666688
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "120-168h",
+  "band": "17-21s",
+  "score": 0.21324430102163128
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "raw",
+  "lead": "120-168h",
+  "band": "21-25s",
+  "score": 0.08000404713429245
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "0-23h",
+  "band": "8-10s",
+  "score": 0.1957268386536039
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "0-23h",
+  "band": "10-12s",
+  "score": 0.2236958968479478
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "0-23h",
+  "band": "12-14s",
+  "score": 0.2409982758567481
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "0-23h",
+  "band": "14-17s",
+  "score": 0.3121645989733552
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "0-23h",
+  "band": "17-21s",
+  "score": 0.18798936394319624
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "0-23h",
+  "band": "21-25s",
+  "score": 0.03879846738199851
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "24-71h",
+  "band": "8-10s",
+  "score": 0.19883457323806616
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "24-71h",
+  "band": "10-12s",
+  "score": 0.22570162002919703
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "24-71h",
+  "band": "12-14s",
+  "score": 0.24015068922233213
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "24-71h",
+  "band": "14-17s",
+  "score": 0.30957573075380435
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "24-71h",
+  "band": "17-21s",
+  "score": 0.18684685827938313
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "24-71h",
+  "band": "21-25s",
+  "score": 0.03889176132685179
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "72-119h",
+  "band": "8-10s",
+  "score": 0.20183414810283481
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "72-119h",
+  "band": "10-12s",
+  "score": 0.2271808166061029
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "72-119h",
+  "band": "12-14s",
+  "score": 0.23800797802734133
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "72-119h",
+  "band": "14-17s",
+  "score": 0.3063643999088775
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "72-119h",
+  "band": "17-21s",
+  "score": 0.18571897166721604
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "72-119h",
+  "band": "21-25s",
+  "score": 0.03887854611048411
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "120-168h",
+  "band": "8-10s",
+  "score": 0.20252825966135662
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "120-168h",
+  "band": "10-12s",
+  "score": 0.22868628989262335
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "120-168h",
+  "band": "12-14s",
+  "score": 0.2379551188715535
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "120-168h",
+  "band": "14-17s",
+  "score": 0.3036663449246921
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "120-168h",
+  "band": "17-21s",
+  "score": 0.184432959499821
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "climatology",
+  "lead": "120-168h",
+  "band": "21-25s",
+  "score": 0.03872686689209235
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "0-23h",
+  "band": "8-10s",
+  "score": 0.16838964914636953
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "0-23h",
+  "band": "10-12s",
+  "score": 0.18622250142374208
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "0-23h",
+  "band": "12-14s",
+  "score": 0.20581857621403676
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "0-23h",
+  "band": "14-17s",
+  "score": 0.29292366850855095
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "0-23h",
+  "band": "17-21s",
+  "score": 0.17058256748132408
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "0-23h",
+  "band": "21-25s",
+  "score": 0.029239960362735604
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "24-71h",
+  "band": "8-10s",
+  "score": 0.32678636690335616
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "24-71h",
+  "band": "10-12s",
+  "score": 0.3621371282450855
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "24-71h",
+  "band": "12-14s",
+  "score": 0.3940911559241691
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "24-71h",
+  "band": "14-17s",
+  "score": 0.5359368094409417
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "24-71h",
+  "band": "17-21s",
+  "score": 0.2887743468956822
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "24-71h",
+  "band": "21-25s",
+  "score": 0.044238625524366006
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "72-119h",
+  "band": "8-10s",
+  "score": 0.3843899985456041
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "72-119h",
+  "band": "10-12s",
+  "score": 0.41211728765496186
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "72-119h",
+  "band": "12-14s",
+  "score": 0.41983669426558273
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "72-119h",
+  "band": "14-17s",
+  "score": 0.5237134076555127
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "72-119h",
+  "band": "17-21s",
+  "score": 0.28299371156774994
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "72-119h",
+  "band": "21-25s",
+  "score": 0.043284119666287944
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "120-168h",
+  "band": "8-10s",
+  "score": 0.36770046197065787
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "120-168h",
+  "band": "10-12s",
+  "score": 0.4112540348337478
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "120-168h",
+  "band": "12-14s",
+  "score": 0.4318383998555296
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "120-168h",
+  "band": "14-17s",
+  "score": 0.5643463457169152
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "120-168h",
+  "band": "17-21s",
+  "score": 0.2954362939830337
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "persistence",
+  "lead": "120-168h",
+  "band": "21-25s",
+  "score": 0.043537198979751904
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "0-23h",
+  "band": "8-10s",
+  "score": 0.10563305300261293
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "0-23h",
+  "band": "10-12s",
+  "score": 0.12573413573578
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "0-23h",
+  "band": "12-14s",
+  "score": 0.11699620340019465
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "0-23h",
+  "band": "14-17s",
+  "score": 0.1462020029477509
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "0-23h",
+  "band": "17-21s",
+  "score": 0.11826164639062647
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "0-23h",
+  "band": "21-25s",
+  "score": 0.05658746988286398
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "24-71h",
+  "band": "8-10s",
+  "score": 0.10697753751544016
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "24-71h",
+  "band": "10-12s",
+  "score": 0.12453581329514939
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "24-71h",
+  "band": "12-14s",
+  "score": 0.11603815407026559
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "24-71h",
+  "band": "14-17s",
+  "score": 0.14502294099703433
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "24-71h",
+  "band": "17-21s",
+  "score": 0.11649449355793852
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "24-71h",
+  "band": "21-25s",
+  "score": 0.056763573997587496
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "72-119h",
+  "band": "8-10s",
+  "score": 0.11164684698251741
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "72-119h",
+  "band": "10-12s",
+  "score": 0.12575966358583954
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "72-119h",
+  "band": "12-14s",
+  "score": 0.11757932523904101
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "72-119h",
+  "band": "14-17s",
+  "score": 0.14524957386058357
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "72-119h",
+  "band": "17-21s",
+  "score": 0.11738934495186966
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "72-119h",
+  "band": "21-25s",
+  "score": 0.05914931958055656
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "120-168h",
+  "band": "8-10s",
+  "score": 0.1200222335843479
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "120-168h",
+  "band": "10-12s",
+  "score": 0.1352654772596199
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "120-168h",
+  "band": "12-14s",
+  "score": 0.12906352780008015
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "120-168h",
+  "band": "14-17s",
+  "score": 0.16178305777156052
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "120-168h",
+  "band": "17-21s",
+  "score": 0.12823972006971723
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "biascorr",
+  "lead": "120-168h",
+  "band": "21-25s",
+  "score": 0.056841492119581755
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "0-23h",
+  "band": "8-10s",
+  "score": 0.0900948178510939
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "0-23h",
+  "band": "10-12s",
+  "score": 0.10390207283492535
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "0-23h",
+  "band": "12-14s",
+  "score": 0.10339097304575935
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "0-23h",
+  "band": "14-17s",
+  "score": 0.1364098875993607
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "0-23h",
+  "band": "17-21s",
+  "score": 0.10270468957916051
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "0-23h",
+  "band": "21-25s",
+  "score": 0.021966222208939856
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "24-71h",
+  "band": "8-10s",
+  "score": 0.09367325875240397
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "24-71h",
+  "band": "10-12s",
+  "score": 0.10491039911085843
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "24-71h",
+  "band": "12-14s",
+  "score": 0.1037017901490587
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "24-71h",
+  "band": "14-17s",
+  "score": 0.1361594036342681
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "24-71h",
+  "band": "17-21s",
+  "score": 0.1021668232786721
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "24-71h",
+  "band": "21-25s",
+  "score": 0.02182007683337449
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "72-119h",
+  "band": "8-10s",
+  "score": 0.10620596390537079
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "72-119h",
+  "band": "10-12s",
+  "score": 0.11306977862428462
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "72-119h",
+  "band": "12-14s",
+  "score": 0.11024539167564995
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "72-119h",
+  "band": "14-17s",
+  "score": 0.14514732026295502
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "72-119h",
+  "band": "17-21s",
+  "score": 0.1075834088242718
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "72-119h",
+  "band": "21-25s",
+  "score": 0.02309080374067318
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "120-168h",
+  "band": "8-10s",
+  "score": 0.12057029916848867
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "120-168h",
+  "band": "10-12s",
+  "score": 0.13236138229271469
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "120-168h",
+  "band": "12-14s",
+  "score": 0.1300135357372161
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "120-168h",
+  "band": "14-17s",
+  "score": 0.17153031517780037
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "120-168h",
+  "band": "17-21s",
+  "score": 0.12187465481031134
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "emos",
+  "lead": "120-168h",
+  "band": "21-25s",
+  "score": 0.024774985597062836
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "0-23h",
+  "band": "8-10s",
+  "score": 0.13058841655296938
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "0-23h",
+  "band": "10-12s",
+  "score": 0.14839512803724833
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "0-23h",
+  "band": "12-14s",
+  "score": 0.14638032767389503
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "0-23h",
+  "band": "14-17s",
+  "score": 0.2190274516493082
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "0-23h",
+  "band": "17-21s",
+  "score": 0.23757035014884811
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "0-23h",
+  "band": "21-25s",
+  "score": 0.0957618277525762
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "24-71h",
+  "band": "8-10s",
+  "score": 0.13694458718810762
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "24-71h",
+  "band": "10-12s",
+  "score": 0.14931416175993426
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "24-71h",
+  "band": "12-14s",
+  "score": 0.1466246574345444
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "24-71h",
+  "band": "14-17s",
+  "score": 0.21887856249697507
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "24-71h",
+  "band": "17-21s",
+  "score": 0.23684916568188263
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "24-71h",
+  "band": "21-25s",
+  "score": 0.09668397943959073
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "72-119h",
+  "band": "8-10s",
+  "score": 0.1488411876985005
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "72-119h",
+  "band": "10-12s",
+  "score": 0.16166905116555946
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "72-119h",
+  "band": "12-14s",
+  "score": 0.1566409517851259
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "72-119h",
+  "band": "14-17s",
+  "score": 0.23432218712621503
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "72-119h",
+  "band": "17-21s",
+  "score": 0.25278716749445135
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "72-119h",
+  "band": "21-25s",
+  "score": 0.10433832134182532
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "120-168h",
+  "band": "8-10s",
+  "score": 0.1639194581789129
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "120-168h",
+  "band": "10-12s",
+  "score": 0.1900138968780261
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "120-168h",
+  "band": "12-14s",
+  "score": 0.1811457358087812
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "120-168h",
+  "band": "14-17s",
+  "score": 0.26960557024518983
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "120-168h",
+  "band": "17-21s",
+  "score": 0.27216897414887653
+ },
+ {
+  "station": "51101",
+  "split": "val",
+  "model": "_mae_raw_mean",
+  "lead": "120-168h",
+  "band": "21-25s",
+  "score": 0.10732946523222603
+ }
+]
