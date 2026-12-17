@@ -1,5 +1,6 @@
-"""Train one SpecDA seed (train 2012-16,2018-19; test 2017) and SAVE the model + frozen EMOS params,
-so the synthetic-swell probe (swell_probe.py) can re-run it on edited inputs.
+"""Train one SpecDA seed (train 2012-16,2018-19; test 2017) and SAVE the model, the frozen EMOS params
+and each station's prepared inputs (data/prep/<id>.pkl), so the synthetic-swell probe (swell_probe.py)
+can re-run it on edited inputs.
 
   python -m src.experiments.swell_probe_train --aligned data/aligned/*.npz --out results/swell_probe
 """
@@ -45,15 +46,19 @@ def main():
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="results/swell_probe")
+    ap.add_argument("--prep", default="data/prep")
     a = ap.parse_args()
     yrs = [int(x) for x in a.train.split(",")]
     S.fit_emos_params = fit_emos_params_keep
     parts = [S.prep_station(p, i, yrs) for i, p in enumerate(a.aligned)]
+    os.makedirs(a.prep, exist_ok=True)
+    for path, part in zip(a.aligned, parts):
+        pickle.dump(part, open(os.path.join(a.prep, os.path.basename(path).replace(".npz", ".pkl")), "wb"))
     d = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
     tr = year_mask(d["issue"], yrs)
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     n, L, B = d["obs"].shape
-    model = S.SpecDA(d["spec"].shape[-1], L, B, d["inn"].shape[1], int(d["sid"].max()) + 1)
+    model = S.SpecDA(d["spec"].shape[-1], L, B, d["inn"].shape[1], int(d["sid"].max()) + 1, d=32, layers=1)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, a.epochs)
     tri = np.where(tr)[0]

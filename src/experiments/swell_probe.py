@@ -7,7 +7,7 @@ Probe A (GEFS pulse): take quiet 2017 issues, add a clean Gaussian swell pulse (
 Probe B (buoy history): leave GEFS alone, and make the buoy history show swell already arriving
   (a ramp over the last 9 h in one band), i.e. NOAA is late. Measure SpecDA's response vs lead and band.
 
-  python -m src.experiments.swell_probe --prep /tmp/prep --ckpt model_full_s0.pt --out results/swell_probe
+  python -m src.experiments.swell_probe --ckpt results/swell_probe/specda_s0.pt --out results/swell_probe
 """
 import argparse, os, pickle
 import numpy as np, torch
@@ -74,7 +74,7 @@ def run_model(model, sub):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--prep", default="/tmp/prep"); ap.add_argument("--aligned", default="/tmp/al")
+    ap.add_argument("--prep", default="data/prep"); ap.add_argument("--aligned", default="data/aligned")
     ap.add_argument("--ckpt", required=True); ap.add_argument("--out", default="results/swell_probe")
     ap.add_argument("--H", type=float, default=1.5); ap.add_argument("--quiet_frac", type=float, default=0.3)
     a = ap.parse_args()

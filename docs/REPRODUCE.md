@@ -46,7 +46,6 @@ Year splits: `TR6=2012,2013,2014,2015,2018,2019` (validation 2016) and `TR7=2012
 
 ```sh
 python -m src.experiments.f5_revision_killtest --gefs data/gefs              # -> results/f5_killtest.md
-python -m src.experiments.f7_killtest --aligned $A3 --train 2015 --val 2016  # -> results/f7_killtest.md
 for s in 51101 46026 46042; do
   python -m src.baselines.run --aligned data/aligned/$s.npz --train 2015 --val 2016   # -> results/baselines/<s>_val.json
 done
@@ -134,9 +133,8 @@ These write `results/specda_gen/<tag>.json` and `pred_<tag>.npz`. The `.npz` hol
 python -m src.experiments.x4_surf_quality results/specda8_test/pred_full_s0.npz 1.0   # -> results/surf_quality_2017.json
 
 # Synthetic-swell probe: train one SpecDA seed and keep the frozen EMOS parameters, then edit inputs
-python -m src.experiments.swell_probe_train --aligned $A3 --out results/swell_probe   # -> specda_s0.pt, emos_s0.pkl
-python -m src.experiments.swell_probe --prep <dir of per-station <id>.pkl> --aligned data/aligned \
-  --ckpt results/swell_probe/specda_s0.pt --out results/swell_probe                      # -> results/swell_probe/probe.npz
+python -m src.experiments.swell_probe_train --aligned $A3 --out results/swell_probe   # -> specda_s0.pt, emos_s0.pkl, data/prep/<id>.pkl
+python -m src.experiments.swell_probe --ckpt results/swell_probe/specda_s0.pt --out results/swell_probe   # -> results/swell_probe/probe.npz
 
 # Sparse autoencoder on SpecDA's transformer tokens (2017)
 python -m src.experiments.sae_specda --aligned $A3 --out results/sae      # defaults: --dim 32 --layers 1 --m 256 --k 8
@@ -144,7 +142,7 @@ python -m src.experiments.sae_arrival_lag  # -> results/sae/arrival_lag.json
 python -m src.experiments.sae_figures --res results/sae --figdir figures
 ```
 
-*(inferred)* The SAE flags. The saved `results/sae/sae.pt` has a 32-d input and 256 features, and `summary.json` records m=256 and k=8, so the run used `--dim 32 --layers 1 --m 256 --k 8`; the script defaults now match. The SpecDA trained inside `sae_specda.py` (30 epochs, weight decay 1e-2, hard-coded) and the one in `swell_probe_train.py` (60 epochs by default) are separate instances, not the reported test models; their exact epochs for the saved runs are not recorded. **Gap:** `swell_probe.py` reads `--prep/<station>.pkl`, which holds each station's `prep_station` output. No script in the repository writes those pickles, and `swell_probe_train.py` writes only `emos_s0.pkl`. They were made in an unrecorded step.
+*(inferred)* The SAE flags. The saved `results/sae/sae.pt` has a 32-d input and 256 features, and `summary.json` records m=256 and k=8, so the run used `--dim 32 --layers 1 --m 256 --k 8`; the script defaults now match. The SpecDA trained inside `sae_specda.py` (30 epochs, weight decay 1e-2, hard-coded) and the one in `swell_probe_train.py` (60 epochs by default) are separate instances, not the reported test models; their exact epochs for the saved runs are not recorded.
 
 ## 9. Figures
 
