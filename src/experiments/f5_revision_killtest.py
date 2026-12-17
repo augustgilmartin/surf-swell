@@ -10,7 +10,7 @@ Decision rule:
 
 Bands (seconds): 12-14, 14-17, 17-21. Reads the .npz files from src/data/gefs_extract.py.
 
-  python -m src.experiments.f5_revision_killtest --gefs data/gefs --out docs/results/f5-killtest.md
+  python -m src.experiments.f5_revision_killtest --gefs data/gefs --out results/f5_killtest.md
 """
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def main(argv=None):
     ap.add_argument("--gefs", default="data/gefs")
     ap.add_argument("--train-year", type=int, default=2012)
     ap.add_argument("--test-year", type=int, default=2013)
-    ap.add_argument("--out", default="docs/results/f5-killtest.md")
+    ap.add_argument("--out", default="results/f5_killtest.md")
     a = ap.parse_args(argv)
 
     data = load(a.gefs)

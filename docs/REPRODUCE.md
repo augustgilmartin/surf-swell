@@ -2,7 +2,7 @@
 
 Every command runs from the repository root as `python -m ...`, so `src` imports resolve. All runs were on CPU. `NT=<n>` sets torch's thread count (default 4).
 
-Settings, years and stations below come from the arguments saved inside the result JSONs, the run logs and the `docs/results/*.md` notes. Anything inferred rather than recorded is marked *(inferred)*.
+Settings, years and stations below come from the arguments saved inside the result JSONs and the run logs. Anything inferred rather than recorded is marked *(inferred)*.
 
 ## 0. Setup and smoke test
 
@@ -45,8 +45,8 @@ Year splits: `TR6=2012,2013,2014,2015,2018,2019` (validation 2016) and `TR7=2012
 ## 2. Kill tests and baselines (train 2015, validate 2016)
 
 ```sh
-python -m src.experiments.f5_revision_killtest --gefs data/gefs              # -> docs/results/f5-killtest.md
-python -m src.experiments.f7_killtest --aligned $A3 --train 2015 --val 2016  # -> docs/results/f7-killtest.md
+python -m src.experiments.f5_revision_killtest --gefs data/gefs              # -> results/f5_killtest.md
+python -m src.experiments.f7_killtest --aligned $A3 --train 2015 --val 2016  # -> results/f7_killtest.md
 for s in 51101 46026 46042; do
   python -m src.baselines.run --aligned data/aligned/$s.npz --train 2015 --val 2016   # -> results/baselines/<s>_val.json
 done
@@ -101,7 +101,7 @@ About 8 minutes per seed on CPU (`results/specda8_test/runs.log`). Each test run
 Notes:
 - The seed 0 validation run for 5a is not in the repository. Only `val_2016_s1.json` and `val_2016_s2.json` exist.
 - `x2_linear_rival` writes to `$OUT` (default `results/specda/`). The original runs wrote to `results/specda/` and the files were moved into `results/specda8/` and `results/specda8_test/` by hand; the `OUT=` prefix above does the same thing directly.
-- `specda.py`'s defaults are now the settings above (25 epochs, width 32, 1 layer, lr 1e-3, weight decay 0.1), so the explicit flags are optional. The settings are not stored inside the result JSONs; they come from the run notes in `docs/results/specda-round2.md` and `specda-8yr.md`.
+- `specda.py`'s defaults are now the settings above (25 epochs, width 32, 1 layer, lr 1e-3, weight decay 0.1), so the explicit flags are optional. The settings are not stored inside the result JSONs; they were recorded in the original run notes.
 
 ## 6. Buoy graph network and dispersion physics loss (5 buoys as nodes, scored on 3)
 
@@ -127,7 +127,14 @@ python -m src.models.specda_gen --aligned $A3 --train $TR7 --val 2017 --no-shift
 
 These write `results/specda_gen/<tag>.json` and `pred_<tag>.npz`. The `.npz` holds the samples and the learned shift and is gitignored.
 
-August's generative heads (noise, flow matching, CVAE) and the CDIP station transfer are in `src/models/specda_gen_heads.py`, `specda_gen_run.py`, `specda_gen_transfer.py` and `specda_gen_report.py`. Their commands are in `docs/results/specda-gen.md`. They expect `data/aligned/<station>.npz` for the 3 NDBC and 4 CDIP stations and write to `results/specda_gen_heads/`. Only single-issue implementation checks have been run, so there are no results files for them yet.
+August's generative heads (noise, flow matching, CVAE) and the CDIP station transfer are in `src/models/specda_gen_heads.py`, `specda_gen_run.py`, `specda_gen_transfer.py` and `specda_gen_report.py`. They expect `data/aligned/<station>.npz` for the 3 NDBC and 4 CDIP stations and write to `results/specda_gen_heads/`. Only single-issue implementation checks have been run, so there are no results files for them yet. To run them (add `--split test` once validation choices are fixed):
+
+```sh
+python -m src.models.specda_gen_run --split validation
+python -m src.models.specda_gen_transfer --split validation
+python -m src.models.specda_gen_report --split validation --experiment heads
+python -m src.models.specda_gen_report --split validation --experiment transfer
+```
 
 ## 8. Interpretation
 
@@ -156,7 +163,7 @@ The figure scripts read `results/` and write into `figures/`. Several take posit
 |---|---|---|
 | `setup_buoys_years.png` | `src/experiments/make_setup_figure.py` (needs cartopy) | none |
 | `noaa_bias_by_band.png`, `crps_by_lead.png`, `ablation_history.png`, `example_event_*.png`, `rank_histogram.png` | `src/experiments/make_figures.py [ALIGNED_DIR] [F7_PRED]` | `data/aligned/`, `results/baselines/`, `results/f7/` |
-| `v2_crps_2017.png`, `v2_data_scaling.png`, `v2_physics_loss.png`, `v2_upstream_check.png`, `v2_surf_quality.png` | `src/experiments/make_figures_v2.py` | numbers typed into the script from `docs/results/*.md`; `v2_surf_quality` reads `results/surf_quality_2017.json` |
+| `v2_crps_2017.png`, `v2_data_scaling.png`, `v2_physics_loss.png`, `v2_upstream_check.png`, `v2_surf_quality.png` | `src/experiments/make_figures_v2.py` | numbers typed into the script from the result files in `results/`; `v2_surf_quality` reads `results/surf_quality_2017.json` |
 | `v3_example_events.png`, `v3_gain_heatmap.png`, `v3_per_buoy.png` | `src/experiments/make_figures_v3.py results/specda8_test/pred_full_s0.npz` | SpecDA test predictions (gitignored) |
 | `v4_generator.png` | `src/experiments/make_gen_figure.py` | `results/specda_gen/pred_gen_shift.npz` (gitignored) |
 | `probe_gefs_pulse.png`, `probe_buoy_early_arrival.png` | `src/experiments/make_probe_figures.py results/swell_probe/probe.npz figures` | `results/swell_probe/probe.npz` |

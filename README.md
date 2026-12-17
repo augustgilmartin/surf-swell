@@ -8,7 +8,7 @@ SpecDA corrects NOAA's GEFS-Wave ensemble swell forecasts using the last 24 hour
 
 ## Results (2017 test)
 
-CRPS of band wave height, pooled over the three buoys and six bands. Lower is better. Percentages are SpecDA's change in CRPS relative to each baseline, by forecast lead. Numbers come from [docs/results/SUMMARY.md](docs/results/SUMMARY.md).
+CRPS of band wave height, pooled over the three buoys and six bands. Lower is better. Percentages are SpecDA's change in CRPS relative to each baseline, by forecast lead. Numbers come from the saved result files in `results/`.
 
 | Compared with | 0-23 h | 24-71 h | 72-119 h | 120-168 h | Seeds |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@ scripts/         run_final_experiments.sh: follow-up experiments (needs the alig
 tests/           smoke tests on synthetic data (no real data needed)
 results/         saved metrics (JSON, logs) for every experiment
 figures/         figures used in the slides
-docs/results/    per-experiment write-ups and SUMMARY.md
+docs/            REPRODUCE.md: every command behind each result and figure
 slides/          final presentation (PDF, PPTX, builder)
 ```
 
@@ -86,16 +86,6 @@ pytest tests/
 ## Reproducing results
 
 See [docs/REPRODUCE.md](docs/REPRODUCE.md) for the full pipeline and the command behind each result and figure. Its last section covers follow-up experiments that are written and tested but not yet run: a linear baseline with exactly SpecDA's inputs, block-bootstrap confidence intervals over test days, and a control separating the time warp's smoothing from timing correction (`bash scripts/run_final_experiments.sh`).
-
-## Results documents
-
-- [docs/results/SUMMARY.md](docs/results/SUMMARY.md): every reported number with its source file
-- [docs/results/specda-8yr.md](docs/results/specda-8yr.md): SpecDA on 2012-2019 and the 2017 test
-- [docs/results/specda-round2.md](docs/results/specda-round2.md): one-year SpecDA and input tests
-- [docs/results/specda-graph-phys.md](docs/results/specda-graph-phys.md): graph network and physics loss
-- [docs/results/specda-gen.md](docs/results/specda-gen.md): generative heads and CDIP station transfer (implementation checks only)
-- [docs/results/extra-analysis.md](docs/results/extra-analysis.md): what the learned time warp and SAE features do and do not show
-- [docs/results/f7-first-runs.md](docs/results/f7-first-runs.md), [f7-killtest.md](docs/results/f7-killtest.md), [f5-killtest.md](docs/results/f5-killtest.md): earlier directions
 
 ## Slides
 

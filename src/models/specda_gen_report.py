@@ -42,7 +42,7 @@ def summarize_heads(directory, split):
 
     fig, axes = plt.subplots(3, 4, sharex=True, sharey=True, figsize=(12, 6.8),
                              layout="constrained")
-    # Published pooled means, in metres, from docs/results/specda-8yr.md.
+    # Published pooled SpecDA means (3 seeds), in metres.
     gaussian_reference = {"validation": ("0.067", "0.073", "0.083", "0.102"),
                           "test": ("0.059", "0.066", "0.075", "0.093")}
     errors = [["Gaussian SpecDA (published)", *gaussian_reference[split]]]

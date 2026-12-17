@@ -7,7 +7,7 @@
 KILL F7 (fall back to the base) if both relative differences are under 1%.
 
   python -m src.experiments.f7_killtest --aligned data/aligned/51101.npz data/aligned/46026.npz \
-      --train 2015 --val 2016 --out docs/results/f7-killtest.md
+      --train 2015 --val 2016 --out results/f7_killtest.md
 """
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ def main(argv=None):
     ap.add_argument("--aligned", nargs="+", required=True)
     ap.add_argument("--train", default="2015")
     ap.add_argument("--val", default="2016")
-    ap.add_argument("--out", default="docs/results/f7-killtest.md")
+    ap.add_argument("--out", default="results/f7_killtest.md")
     a = ap.parse_args(argv)
     rng = np.random.default_rng(0)
     rows = []
